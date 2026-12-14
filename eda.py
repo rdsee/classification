@@ -79,3 +79,4 @@ for sentiment in df['sentiment'].unique():
     examples = df[df['sentiment'] == sentiment]['text'].head(3)
     for text in examples:
         print('*', text)
+
