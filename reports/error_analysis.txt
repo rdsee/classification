@@ -1,0 +1,68 @@
+ERROR ANALYSIS (день 5)
+
+Модель: лемматизация + TF-IDF (1-3 граммы) + LogisticRegression balanced
+Test: 1065 текстов, macro F1 0.7366, ошибок 248 (23%)
+
+
+1. CONFUSION MATRIX (строки - правильный класс, столбцы - ответ модели)
+
+              negative  neutral  positive   recall
+  negative       110       27        35      0.64
+  neutral         25      443        54      0.85
+  positive        31       76       264      0.71
+
+График: reports/confusion_matrix.png
+
+- Лучше всего модель находит neutral, хуже всего negative.
+- Самая частая ошибка: positive -> neutral (76).
+- Самая опасная ошибка: negative -> positive (35), плохая новость принята за хорошую.
+
+
+2. ОСНОВНЫЕ FAILURE CASES
+
+А. Увольнения без явно плохих слов (negative -> neutral)
+   "a total of 140 jobs will be reduced at the raahe steel works"
+   "some 20 persons will no longer be needed"
+   Плохой смысл выражен описательно. Нейтральные слова (will, be, the)
+   перевешивают.
+
+Б. Отдельные слова без контекста (neutral/positive -> negative)
+   "when cruising , the revs fall as less engine output is required"
+   "he has been able to avoid laying off workers"
+   Слово fall почти всегда означает падение показателей, но здесь речь
+   о двигателе. Во второй фразе "avoid" меняет смысл на хороший, а модель
+   реагирует на "lay off".
+
+В. Биржевой сленг из соцсетей (negative -> positive)
+   "tomorrow party time for the bears!!"
+   "$aapl rejected the hod...should head lower"
+   "Bears" - это игроки на понижение, для рынка плохой знак. Модель этого
+   не выучила: вес слова bear почти нулевой.
+
+Г. Хорошие новости без эмоциональных слов (positive -> neutral)
+   "horizonte acquires neighbouring glencore nickel property in brazil"
+   "pearl plaza llc ... has concluded the investment decision on construction"
+   Сделки и стройки хороши для компании, но написаны сухим языком.
+
+Д. Спорная разметка
+   "randgold profit hit by poor gold price but dividend still increases"
+   В датасете neutral, модель ответила negative. Во фразе есть и плохое,
+   и хорошее, поэтому часть ошибок может быть ошибками разметки.
+
+
+3. ВЫВОДЫ
+
+Модель считает слова, но не понимает смысл фразы. Она хорошо работает, когда
+есть явные слова (profit fell, sales rose), и ошибается, когда смысл зависит
+от контекста, отрицания или знаний о бирже.
+
+В ошибках модель менее уверена: средняя вероятность ответа 0.55 против 0.68
+в правильных ответах.
+
+
+4. ЧТО УЛУЧШАТЬ ДАЛЬШЕ
+
+- Попробовать модель, которая учитывает контекст (например, FinBERT).
+- Добавить примеры negative и биржевого сленга: их в данных мало.
+- Проверить вручную спорные метки.
+- Ответы с низкой уверенностью отправлять на проверку человеку.
