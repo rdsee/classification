@@ -6,7 +6,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import f1_score, confusion_matrix
 
 from baseline_model import data
-from experiments import lemmatize
+from data_preprocessing import lemmatize
 
 
 model = joblib.load('best_model/best_model.pkl')

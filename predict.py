@@ -1,7 +1,6 @@
 import joblib
 
-from data_preprocessing import clean_text
-from experiments import lemmatize
+from data_preprocessing import clean_text, lemmatize
 
 model = joblib.load('best_model/best_model.pkl')
 vectorizer = joblib.load('best_model/vectorizer.pkl')

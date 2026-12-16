@@ -1,4 +1,3 @@
-import spacy
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -7,16 +6,9 @@ from sklearn.model_selection import GridSearchCV
 from sklearn.svm import LinearSVC
 
 from baseline_model import data, modelling
+from data_preprocessing import lemmatize
 import joblib
 import os
-
-nlp = spacy.load('en_core_web_sm')
-
-
-def lemmatize(text):
-    """Приводит слова к начальной форме: rises, rising -> rise."""
-    doc = nlp(text)
-    return ' '.join([token.lemma_ for token in doc])
 
 
 def run_experiment(name, model, ngram_range, texts):

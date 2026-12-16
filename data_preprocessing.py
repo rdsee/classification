@@ -1,5 +1,9 @@
 import re
+
 import pandas as pd
+import spacy
+
+nlp = spacy.load('en_core_web_sm')
 
 
 def clean_text(text):
@@ -9,6 +13,12 @@ def clean_text(text):
     text = re.sub(r'\s+', ' ', text)       # много пробелов -> один
     text = text.strip()                    # пробелы по краям
     return text
+
+
+def lemmatize(text):
+    """Приводит слова к начальной форме: rises, rising -> rise."""
+    doc = nlp(text)
+    return ' '.join([token.lemma_ for token in doc])
 
 
 def prepare_data(path):
